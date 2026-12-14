@@ -25,9 +25,20 @@ INC_FLAGS := $(addprefix -I,$(INC_DIRS))
 # These files will have .d instead of .o as the output.
 CPPFLAGS := $(INC_FLAGS) -MMD -MP -g
 
+SDL_DIR := deps/SDL
+SDL_BUILD := $(SDL_DIR)/build
+
+CFLAGS += -Wall -Wextra
+CFLAGS += -I$(SDL_DIR)/include
+
+LDFLAGS += -L$(SDL_BUILD)
+LDLIBS := -lSDL3
+
+.PHONY: clean
+
 # The final build step.
-$(BUILD_DIR)/$(TARGET_EXEC): $(OBJS)
-	$(CXX) $(OBJS) -o $@ $(LDFLAGS)
+$(BUILD_DIR)/$(TARGET_EXEC): $(OBJS) deps $(SDL_BUILD)/deps
+	$(CXX) $(OBJS) -o $@ $(LDFLAGS) $(LDLIBS) -L$(SDL_BUILD)
 
 # Build step for C source
 $(BUILD_DIR)/%.c.o: %.c
@@ -39,8 +50,11 @@ $(BUILD_DIR)/%.cpp.o: %.cpp
 	mkdir -p $(dir $@)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
+$(SDL_BUILD)/deps:
+	cmake -S $(SDL_DIR) -B $(SDL_BUILD) -DCMAKE_BUILD_TYPE=Release -DSDL_X11_XTEST=OFF
+	cmake --build $(SDL_BUILD) --config Release -j24
+	touch $@
 
-.PHONY: clean
 clean:
 	rm -r $(BUILD_DIR)
 

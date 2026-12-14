@@ -1,3 +1,4 @@
+#include <SDL3/SDL.h>
 #include <map.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -13,4 +14,5 @@ int main(int argc, char **argv) {
   getMapByteSize(new_map, &size_x, &size_y);
 
   printf("Game: %u, %u, total: %u\n", size_x, size_y, size_x * size_y);
+  printf("%d\n", SDL_VERSION);
 }
